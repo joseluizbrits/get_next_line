@@ -6,7 +6,7 @@
 /*   By: jbrits-m <jbrits-m@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/18 20:19:18 by gmarinho          #+#    #+#             */
-/*   Updated: 2025/12/02 18:17:45 by jbrits-m         ###   ########.fr       */
+/*   Updated: 2025/12/02 21:00:43 by jbrits-m         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,11 +18,10 @@ char	*get_next_line(int fd)
     static char *storage;
     char        *line;
     char        *buffer;
-    char        *remainder;   
     char        *temp;
+    char         *detect_new_line;
     int         n_bytes;
-    int         i;
-    int         detect_line_break;
+    int         size;
     
     if (fd < 0 || fd > 1024 || BUFFER_SIZE <= 0) 
         return (NULL);
@@ -31,22 +30,21 @@ char	*get_next_line(int fd)
         storage = ft_strdup("");
     if (ft_strlen(storage))
     {
-        i = 0;
-        while (storage[i])
+        detect_new_line = ft_strchr(storage, '\n');
+        size = detect_new_line - storage;
+        if (detect_new_line)
         {
-            if (storage[i] == '\n')
-            {
-                line = ft_strnjoin(line, storage, i);
-                temp = storage;                
-                storage = ft_substr(temp, i + 1, ft_strlen(storage) - i);
-                free(temp);
-                return (line);
-            }
-            i++;
+            line = ft_strnjoin(line, storage, size);
+            temp = storage;
+            storage = ft_strdup(detect_new_line + 1);
+            free(temp);
+            return (line);
+        } else
+        {
+            line = ft_strnjoin(line, storage, ft_strlen(storage));
+            free(storage);
+            storage = ft_strdup("");
         }
-        line = ft_strnjoin(line, storage, i);
-        free(storage);
-        storage = ft_strdup("");
     }
     buffer = (char *) malloc((BUFFER_SIZE + 1) * sizeof (char));
     if (!buffer)
@@ -55,27 +53,15 @@ char	*get_next_line(int fd)
     while(n_bytes > 0)
     {
         buffer[n_bytes] = '\0';
-        detect_line_break = 0;
-        i = 0;
-        while (buffer[i])
+        detect_new_line = ft_strchr(buffer, '\n');
+        size = detect_new_line - buffer;
+        if (detect_new_line)
         {
-            if (buffer[i] == '\n')
-            {
-                line = ft_strnjoin(line, buffer, i);
-                remainder = ft_substr(buffer, i + 1, BUFFER_SIZE - i);
-                if (!remainder)
-                    return (free(remainder), NULL);
-                storage = ft_strnjoin(storage, remainder, BUFFER_SIZE - i);
-                free(remainder);                
-                detect_line_break = 1;
-                break ;
-            }
-            i++;
-        }
-        if (detect_line_break == 0)
-            line = ft_strnjoin(line, buffer, BUFFER_SIZE);
-        else
+            line = ft_strnjoin(line, buffer, size);
+            storage = ft_strnjoin(storage, detect_new_line + 1, BUFFER_SIZE - size);
             break ;
+        } else
+            line = ft_strnjoin(line, buffer, BUFFER_SIZE);
         n_bytes = read(fd, buffer, BUFFER_SIZE);
     }
     free(buffer);
@@ -90,7 +76,7 @@ char	*get_next_line(int fd)
         return (free(storage), free(line), NULL);
     return (line);
 }
-/*
+
 #include <stdio.h>
 
 int main(int argc, char **argv)
@@ -107,15 +93,14 @@ int main(int argc, char **argv)
             str = get_next_line(fd);
             printf("%s", str);
             
-            if (*str == NULL)
-            {
-                free(str);
-                break;
-            }
+            // if (*str == NULL)
+            // {
+            //     free(str);
+            //     break;
+            // }
             free(str);
             i++;
         }
         close(fd);
     }
 }
-*/
