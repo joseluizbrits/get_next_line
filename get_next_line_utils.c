@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_utils.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gmarinho <gmarinho@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jbrits-m <jbrits-m@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/19 18:17:42 by gmarinho          #+#    #+#             */
-/*   Updated: 2025/11/28 20:15:22 by gmarinho         ###   ########.fr       */
+/*   Updated: 2025/12/04 19:15:01 by jbrits-m         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,20 +34,17 @@ char	*ft_strnjoin(char *s1, char const *s2, int n)
 	len_s1 = ft_strlen(s1);
 	len_s2 = ft_strlen(s2);
 	if (len_s2 > n)
-		len_s2 = n + 1; // + 1 pra contar o \n
+		len_s2 = n + 1;
 	dest = (char *) malloc((len_s1 + len_s2 + 1) * sizeof(char));
 	if (!dest)
 		return (NULL);
 	i = -1;
 	while (++i < len_s1)
 		dest[i] = (char) s1[i];
-	i = 0;
-	while (i < len_s2)
-	{
+	i = -1;
+	while (++i < len_s2)
 		dest[len_s1 + i] = (char) s2[i];
-		i++;
-	}
-	dest[len_s1 + i] = '\0';	
+	dest[len_s1 + i] = '\0';
 	free(s1);
 	return (dest);
 }
@@ -70,32 +67,6 @@ char	*ft_strdup(const char *s)
 	}
 	cpy[i] = '\0';
 	return (cpy);
-}
-
-char	*ft_substr(char *s, int start, int len)
-{
-	char	*sub;
-	int	len_src;
-	int	i;
-
-	if (!s)
-		return (NULL);
-	len_src = ft_strlen(s);
-	if (start >= len_src)
-		return (ft_strdup(""));
-	if (len > len_src - start)
-		len = len_src - start;
-	sub = (char *) malloc(len + 1);
-	if (sub == NULL)
-		return (NULL);
-	i = 0;
-	while (i < len && s[i + start])
-	{
-		sub[i] = (char) s[i + start];
-		i++;
-	}
-	sub[i] = '\0';
-	return (sub);
 }
 
 char	*ft_strchr(const char *s, int c)
